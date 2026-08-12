@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  output: "export",
+  allowedDevOrigins: [process.env.CAPACITOR_DEV_ORIGIN || "localhost"],
 };
 
 export default nextConfig;

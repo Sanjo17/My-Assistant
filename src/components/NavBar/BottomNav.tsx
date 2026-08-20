@@ -11,17 +11,17 @@ export const BottomNav = () => {
       <div className="w-full flex gap-2 justify-evenly border py-2! bg-surface-2">
         {/* Home */}
         <div
-          className="flex cursor-pointer border p-1!"
+          className="flex cursor-pointer border p-2!"
           onClick={() => handleRoute("/root/home")}
         >
           <div className="">Home</div>
         </div>
         {/* Transactions */}
-        <div className="flex cursor-pointer border p-1!" onClick={() => handleRoute("/root/transaction")}>
+        <div className="flex cursor-pointer border p-2!" onClick={() => handleRoute("/root/transaction")}>
           <div className="">Transactions</div>
         </div>
         {/* Profile */}
-        <div className="flex cursor-pointer border p-1!" onClick={() => handleRoute("/root/profile")}>
+        <div className="flex cursor-pointer border p-2!" onClick={() => handleRoute("/root/profile")}>
           <div className="">Profile</div>
         </div>
       </div>

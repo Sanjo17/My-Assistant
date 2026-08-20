@@ -1,9 +1,9 @@
-import Image from "next/image";
+import { redirect } from "next/navigation";
 
-export default function Home() {
+export default function Page() {
+    redirect("/root/home")
   return (
     <div className="">
-     My Assistant App
     </div>
   );
 }

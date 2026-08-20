@@ -1,4 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
+import dotenv from 'dotenv';
+
+dotenv.config({ path: '.env.local' });
 
 const config: CapacitorConfig = {
   appId: 'com.myassistant.app',
@@ -8,6 +11,6 @@ const config: CapacitorConfig = {
   url: process.env.CAPACITOR_SERVER_URL,
   cleartext: true,
 },
-};
+};  
 
 export default config;

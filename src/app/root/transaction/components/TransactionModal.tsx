@@ -4,27 +4,32 @@ import { useState } from "react";
 import { Modal } from "@/components/Modals/Modal";
 import { Form } from "@/components/Ui/Form";
 import { Input } from "@/components/Ui/Input";
-import { ExpenseInput } from "@/services/expenses/expenses";
+import { TransactionInput } from "@/services/transaction";
+import { Select } from "@/components/Ui/Select";
 
 interface Props {
   open: boolean;
   close: () => void;
-  onSubmit : (data : ExpenseInput)=>void
+  onSubmit: (data: TransactionInput) => void;
+  data: TransactionInput | false;
 }
 
-const data = {
+const temp: TransactionInput = {
   title: "",
   amount: 0,
   category: "",
+  type: "expense",
   note: "",
   date: new Date().toISOString().split("T")[0],
 };
 
-export const ExpenseModal = ({ open, close ,onSubmit}: Props) => {
-  const [formData, setFormData] = useState<ExpenseInput>(data);
+export const TransactionModal = ({ open, close, onSubmit, data }: Props) => {
+  const dataM: TransactionInput = data !== false ? data : temp;
+    
+  const [formData, setFormData] = useState<TransactionInput>(dataM);
 
-  const handleChange = (field: keyof ExpenseInput, value: string) => {
-    setFormData((prev: ExpenseInput) => ({
+  const handleChange = (field: keyof TransactionInput, value: string) => {
+    setFormData((prev: TransactionInput) => ({
       ...prev,
       [field]: field === "amount" ? Number(value) : value,
     }));
@@ -33,35 +38,37 @@ export const ExpenseModal = ({ open, close ,onSubmit}: Props) => {
   const handleSubmit = (event: any) => {
     event.preventDefault();
     onSubmit(formData);
-    close()
-    setFormData(data)
+    close();
+    setFormData(temp);
   };
 
   const onCancel = () => {
-    setFormData(data);
+    setFormData(temp);
     close();
   };
 
   return (
     <Modal
-      title="Add Expense"
+      title="Add Transaction"
       close={close}
       open={open}
-      key="expense-modal"
+      key="transaction-modal"
       onCancel={onCancel}
       onSubmit={() => {
-        const form = document.getElementById("expense-form") as HTMLFormElement;
+        const form = document.getElementById(
+          "transaction-form",
+        ) as HTMLFormElement;
 
         form?.requestSubmit();
       }}
       submitLoading={false}
     >
-      <Form onSubmit={handleSubmit} id="expense-form">
+      <Form onSubmit={handleSubmit} id="transaction-form">
         <Input
           label="Title"
           type="text"
           name="title"
-          placeholder="Enter expense title"
+          placeholder="Enter Transaction title"
           value={formData.title}
           onChange={(e) => handleChange("title", e.target.value)}
           required
@@ -85,6 +92,24 @@ export const ExpenseModal = ({ open, close ,onSubmit}: Props) => {
           placeholder="e.g. Food, Transport"
           value={formData.category}
           onChange={(e) => handleChange("category", e.target.value)}
+          required
+        />
+
+        <Select
+          label="Type"
+          name="type"
+          value={formData.type}
+          onChange={(e) => handleChange("type", e.target.value)}
+          options={[
+            {
+              label: "Expense",
+              value: "expense",
+            },
+            {
+              label: "Income",
+              value: "income",
+            },
+          ]}
           required
         />
 

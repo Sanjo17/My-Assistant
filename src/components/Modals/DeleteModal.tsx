@@ -3,10 +3,9 @@ import { Modal } from "./Modal";
 interface Props {
   open: boolean;
   close: () => void;
-  key: string;
   onSubmit: () => void;
 }
-export const DeleteModal = ({ open, close, key, onSubmit }: Props) => {
+export const DeleteModal = ({ open, close, onSubmit }: Props) => {
     const submit = () =>  {
         onSubmit()
         close()
@@ -17,7 +16,6 @@ export const DeleteModal = ({ open, close, key, onSubmit }: Props) => {
       close={close}
       submitLoading={false}
       title="Delete"
-      key={key}
       onCancel={close}
       onSubmit={submit}
     >

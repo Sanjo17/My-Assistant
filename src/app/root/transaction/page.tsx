@@ -1,9 +1,9 @@
-import { Expenses } from "./components/Expense";
+import { Transactions } from "./components/Transaction";
 
 export default function HomePage() {
   return (
     <div className="">
-        <Expenses/>
+        <Transactions/>
     </div>
   );
 }

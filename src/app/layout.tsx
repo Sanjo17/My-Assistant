@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { FinanceProvider } from "@/context/financeContext";
 
 export const metadata: Metadata = {
   title: "My Assistant App",
@@ -12,7 +13,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <FinanceProvider>
+        {children}
+        </FinanceProvider></body>
     </html>
   );
 }

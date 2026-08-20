@@ -16,9 +16,9 @@ export const BottomNav = () => {
         >
           <div className="">Home</div>
         </div>
-        {/* Expenses */}
-        <div className="flex cursor-pointer border p-1!" onClick={() => handleRoute("/root/expense")}>
-          <div className="">Expenses</div>
+        {/* Transactions */}
+        <div className="flex cursor-pointer border p-1!" onClick={() => handleRoute("/root/transaction")}>
+          <div className="">Transactions</div>
         </div>
         {/* Profile */}
         <div className="flex cursor-pointer border p-1!" onClick={() => handleRoute("/root/profile")}>

@@ -11,6 +11,7 @@ import {
   getTransactions,
   Transaction,
   TransactionInput,
+  updateTransaction,
 } from "@/services/transaction";
 import { useFinance } from "@/context/financeContext";
 import { TransactionTile } from "./TransactionTile";
@@ -53,7 +54,10 @@ export const Transactions = () => {
     addTransaction(data).then((res: Transaction) => {
       setTransactionData((prev: Transaction[]) => [...prev, res]);
       refreshFinance();
-    });
+    }).catch((e : any)=>{
+        console.log(e);
+        
+      });
   };
 
   const onDelete = () => {
@@ -63,10 +67,26 @@ export const Transactions = () => {
           prev?.filter((exp: Transaction) => exp?.id !== open?.delete),
         );
         refreshFinance();
+      }).catch((e : any)=>{
+        console.log(e);
+        
       });
   };
 
-  const onEdit = () => {};
+  const onEdit = (data: TransactionInput) => {
+    if (open?.edit)
+      updateTransaction(open?.edit?.id, data).then((res: any) => {
+        setTransactionData((prev) =>
+          prev.map((transaction) =>
+            transaction.id === res.id ? res : transaction,
+          ),
+        );
+        refreshFinance();
+      }).catch((e : any)=>{
+        console.log(e);
+        
+      });
+  };
 
   return (
     <div className="space-y-10">
@@ -95,9 +115,9 @@ export const Transactions = () => {
       </div>
       <TransactionModal
         open={open.add || open.edit !== false}
-        data = {open.edit}
-        close={() => open.edit !== false ? onClose("edit") : onClose("add")}
-        onSubmit={onSubmit}
+        data={open.edit}
+        close={() => (open.edit !== false ? onClose("edit") : onClose("add"))}
+        onSubmit={open?.edit !== false ? onEdit : onSubmit}
       />
       <DeleteModal
         onSubmit={onDelete}
@@ -107,5 +127,3 @@ export const Transactions = () => {
     </div>
   );
 };
-
-

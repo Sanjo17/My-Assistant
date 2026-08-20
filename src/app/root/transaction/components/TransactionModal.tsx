@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Modal } from "@/components/Modals/Modal";
 import { Form } from "@/components/Ui/Form";
 import { Input } from "@/components/Ui/Input";
@@ -25,8 +25,20 @@ const temp: TransactionInput = {
 
 export const TransactionModal = ({ open, close, onSubmit, data }: Props) => {
   const dataM: TransactionInput = data !== false ? data : temp;
-    
+
   const [formData, setFormData] = useState<TransactionInput>(dataM);
+
+  useEffect(() => {
+    if (!open) return;
+
+    if (data !== false) {
+      setFormData({
+        ...data,
+      });
+    } else {
+      setFormData(temp);
+    }
+  }, [open, data]);
 
   const handleChange = (field: keyof TransactionInput, value: string) => {
     setFormData((prev: TransactionInput) => ({

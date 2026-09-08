@@ -6,6 +6,10 @@ import { Form } from "@/components/Ui/Form";
 import { Input } from "@/components/Ui/Input";
 import { TransactionInput } from "@/services/transaction";
 import { Select } from "@/components/Ui/Select";
+import {
+  TRANSACTION_CATEGORIES,
+  TransactionCategory,
+} from "@/services/category";
 
 interface Props {
   open: boolean;
@@ -17,13 +21,13 @@ interface Props {
 const temp: TransactionInput = {
   title: "",
   amount: 0,
-  category: "",
+  categoryId: "food",
   type: "expense",
   note: "",
   date: new Date().toISOString().split("T")[0],
 };
 
-export const TransactionModal = ({ open, close, onSubmit, data }: Props) => {
+export const TransactionModal = ({ open, close,   onSubmit, data }: Props) => {
   const dataM: TransactionInput = data !== false ? data : temp;
 
   const [formData, setFormData] = useState<TransactionInput>(dataM);
@@ -41,6 +45,20 @@ export const TransactionModal = ({ open, close, onSubmit, data }: Props) => {
   }, [open, data]);
 
   const handleChange = (field: keyof TransactionInput, value: string) => {
+    if (field === "type") {
+    const firstCategory = TRANSACTION_CATEGORIES.find(
+      (cat) => cat.type === value,
+    );
+
+    setFormData((prev) => ({
+      ...prev,
+      type: value as TransactionInput["type"],
+      categoryId: firstCategory?.id ?? "",
+    }));
+
+    return;
+  }
+    
     setFormData((prev: TransactionInput) => ({
       ...prev,
       [field]: field === "amount" ? Number(value) : value,
@@ -96,17 +114,6 @@ export const TransactionModal = ({ open, close, onSubmit, data }: Props) => {
           min={0}
           required
         />
-
-        <Input
-          label="Category"
-          type="text"
-          name="category"
-          placeholder="e.g. Food, Transport"
-          value={formData.category}
-          onChange={(e) => handleChange("category", e.target.value)}
-          required
-        />
-
         <Select
           label="Type"
           name="type"
@@ -122,6 +129,18 @@ export const TransactionModal = ({ open, close, onSubmit, data }: Props) => {
               value: "income",
             },
           ]}
+          required
+        />
+        <Select
+          label="Category"
+          name="categoryId"
+          onChange={(e) => handleChange("categoryId", e.target.value)}
+          options={TRANSACTION_CATEGORIES.filter(
+            (cat: TransactionCategory) => cat.type === formData?.type,
+          ).map((cat) => ({
+            label: cat?.name,
+            value: cat?.id,
+          }))}
           required
         />
 

@@ -1,4 +1,5 @@
 import { Preferences } from "@capacitor/preferences";
+import { TransactionCategory } from "./category";
 
 const STORAGE_KEY = "transactions";
 
@@ -9,7 +10,7 @@ export type Transaction = {
   title: string;
   amount: number;
   type: TransactionType;
-  category: string;
+  categoryId: string;
   note?: string;
   date: string;
   createdAt: string;
@@ -20,7 +21,7 @@ export type TransactionInput = {
   title: string;
   amount: number;
   type: TransactionType;
-  category: string;
+  categoryId: string;
   note?: string;
   date: string;
 };
@@ -38,7 +39,7 @@ export type TransactionFilters = {
   fromDate?: string;
   toDate?: string;
   type?: TransactionType;
-  category?: string;
+  categoryId?: string;
   search?: string;
 
   sortBy?: TransactionSortField;
@@ -93,10 +94,10 @@ export async function getTransactions(
   }
 
   // Category filter
-  if (filters.category) {
+  if (filters.categoryId) {
     transactions = transactions.filter(
       (transaction) =>
-        transaction.category === filters.category,
+        transaction.categoryId === filters.categoryId,
     );
   }
 
@@ -110,7 +111,7 @@ export async function getTransactions(
           transaction.title
             .toLowerCase()
             .includes(search) ||
-          transaction.category
+          transaction.categoryId
             .toLowerCase()
             .includes(search) ||
           transaction.note
@@ -138,7 +139,7 @@ export async function getTransactions(
         break;
 
       case "category":
-        comparison = a.category.localeCompare(b.category);
+        comparison = a.categoryId?.localeCompare(b.categoryId);
         break;
 
       case "createdAt":

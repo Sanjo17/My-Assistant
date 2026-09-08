@@ -86,10 +86,10 @@ export async function getDashboardData(
 
   for (const expense of expenses) {
     const current =
-      categoryMap.get(expense.category) ?? 0;
+      categoryMap.get(expense.categoryId) ?? 0;
 
     categoryMap.set(
-      expense.category,
+      expense.categoryId,
       current + expense.amount,
     );
   }

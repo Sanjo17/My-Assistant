@@ -1,4 +1,5 @@
 "use client";
+import { House, IndianRupee, User } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 export const BottomNav = () => {
@@ -14,15 +15,15 @@ export const BottomNav = () => {
           className="flex cursor-pointer border p-2!"
           onClick={() => handleRoute("/root/home")}
         >
-          <div className="">Home</div>
+          <div className=""><House/></div>
         </div>
         {/* Transactions */}
         <div className="flex cursor-pointer border p-2!" onClick={() => handleRoute("/root/transaction")}>
-          <div className="">Transactions</div>
+          <div className=""><IndianRupee/></div>
         </div>
         {/* Profile */}
         <div className="flex cursor-pointer border p-2!" onClick={() => handleRoute("/root/profile")}>
-          <div className="">Profile</div>
+          <div className=""><User/></div>
         </div>
       </div>
     </div>

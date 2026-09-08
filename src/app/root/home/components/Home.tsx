@@ -99,7 +99,7 @@ export const Home = () => {
 
         {dashboard?.mostSpentCategory ? (
           <div className="mt-2 flex items-center justify-between">
-            <p className="font-semibold">
+            <p className="font-semibold capitalize">
               {dashboard.mostSpentCategory.category}
             </p>
 
@@ -115,7 +115,7 @@ export const Home = () => {
       </div>
 
       {/* Category Pie Chart */}
-      <div className="mt-6 rounded-2xl bg-surface-2 p-4">
+      <div className="mt-6 rounded-2xl bg-surface-2 p-4 capitalize">
         <h2 className="text-lg font-semibold">
           Expenses by Category
         </h2>

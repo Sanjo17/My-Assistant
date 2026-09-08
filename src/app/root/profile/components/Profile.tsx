@@ -86,18 +86,6 @@ export const Profile = () => {
 
   return (
     <div className="h-full overflow-y-auto p-4 pb-24">
-      {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-2xl font-semibold">
-          {user ? "Profile" : "Create Profile"}
-        </h1>
-
-        <p className="mt-1 text-sm text-gray-500">
-          {user
-            ? "Manage your personal information"
-            : "Set up your profile to get started"}
-        </p>
-      </div>
 
       {/* Avatar */}
       <div className="mb-8 flex flex-col items-center">

@@ -1,5 +1,7 @@
 "use client";
 
+import { ReactNode } from "react";
+
 interface Props {
   label: string;
   type?: "text" | "button";
@@ -9,6 +11,7 @@ interface Props {
   className?: string;
   loading?: boolean;
   disabled?: boolean;
+  children?: ReactNode
 }
 
 export const Button = ({
@@ -20,6 +23,7 @@ export const Button = ({
   className = "",
   loading = false,
   disabled = false,
+  children
 }: Props) => {
   const isDisabled = loading || disabled;
 
@@ -55,6 +59,7 @@ export const Button = ({
       }}
     >
       {loading ? "Loading..." : label}
+      {children}
     </button>
   );
 };

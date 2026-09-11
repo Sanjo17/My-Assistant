@@ -1,7 +1,5 @@
-import { Preferences } from "@capacitor/preferences";
+import { getDb, persist } from "@/lib/db";
 import { TransactionCategory } from "./category";
-
-const STORAGE_KEY = "transactions";
 
 export type TransactionType = "income" | "expense";
 
@@ -47,22 +45,13 @@ export type TransactionFilters = {
 };
 
 async function readAll(): Promise<Transaction[]> {
-  const { value } = await Preferences.get({
-    key: STORAGE_KEY,
-  });
+  const db = await getDb();
 
-  return value
-    ? (JSON.parse(value) as Transaction[])
-    : [];
-}
+  const { values } = await db.query(
+    "SELECT * FROM transactions",
+  );
 
-async function writeAll(
-  transactions: Transaction[],
-): Promise<void> {
-  await Preferences.set({
-    key: STORAGE_KEY,
-    value: JSON.stringify(transactions),
-  });
+  return (values ?? []) as Transaction[];
 }
 
 export async function getTransactions(
@@ -167,17 +156,20 @@ export async function getTransactions(
 export async function getTransactionById(
   id: string,
 ): Promise<Transaction | undefined> {
-  const transactions = await readAll();
+  const db = await getDb();
 
-  return transactions.find(
-    (transaction) => transaction.id === id,
+  const { values } = await db.query(
+    "SELECT * FROM transactions WHERE id = ?",
+    [id],
   );
+
+  return (values ?? [])[0] as Transaction | undefined;
 }
 
 export async function addTransaction(
   input: TransactionInput,
 ): Promise<Transaction> {
-  const transactions = await readAll();
+  const db = await getDb();
 
   const now = new Date().toISOString();
 
@@ -188,10 +180,24 @@ export async function addTransaction(
     updatedAt: now,
   };
 
-  await writeAll([
-    ...transactions,
-    transaction,
-  ]);
+  await db.run(
+    `INSERT INTO transactions
+      (id, title, amount, type, categoryId, note, date, createdAt, updatedAt)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      transaction.id,
+      transaction.title,
+      transaction.amount,
+      transaction.type,
+      transaction.categoryId,
+      transaction.note ?? null,
+      transaction.date,
+      transaction.createdAt,
+      transaction.updatedAt,
+    ],
+  );
+
+  await persist();
 
   return transaction;
 }
@@ -200,25 +206,37 @@ export async function updateTransaction(
   id: string,
   input: Partial<TransactionInput>,
 ): Promise<Transaction | undefined> {
-  const transactions = await readAll();
+  const existing = await getTransactionById(id);
 
-  const index = transactions.findIndex(
-    (transaction) => transaction.id === id,
-  );
-
-  if (index === -1) {
+  if (!existing) {
     return undefined;
   }
 
   const updated: Transaction = {
-    ...transactions[index],
+    ...existing,
     ...input,
     updatedAt: new Date().toISOString(),
   };
 
-  transactions[index] = updated;
+  const db = await getDb();
 
-  await writeAll(transactions);
+  await db.run(
+    `UPDATE transactions
+     SET title = ?, amount = ?, type = ?, categoryId = ?, note = ?, date = ?, updatedAt = ?
+     WHERE id = ?`,
+    [
+      updated.title,
+      updated.amount,
+      updated.type,
+      updated.categoryId,
+      updated.note ?? null,
+      updated.date,
+      updated.updatedAt,
+      id,
+    ],
+  );
+
+  await persist();
 
   return updated;
 }
@@ -229,29 +247,25 @@ export async function deleteTransaction(
   result: boolean;
   id: string;
 }> {
-  const transactions = await readAll();
+  const db = await getDb();
 
-  const filtered = transactions.filter(
-    (transaction) => transaction.id !== id,
+  const { changes } = await db.run(
+    "DELETE FROM transactions WHERE id = ?",
+    [id],
   );
 
-  if (filtered.length === transactions.length) {
-    return {
-      result: false,
-      id,
-    };
-  }
-
-  await writeAll(filtered);
+  await persist();
 
   return {
-    result: true,
+    result: (changes?.changes ?? 0) > 0,
     id,
   };
 }
 
 export async function clearTransactions(): Promise<void> {
-  await Preferences.remove({
-    key: STORAGE_KEY,
-  });
+  const db = await getDb();
+
+  await db.execute("DELETE FROM transactions;");
+
+  await persist();
 }

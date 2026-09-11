@@ -31,11 +31,11 @@ export const Modal = ({
       onClick={close}
     >
       <div
-        className="w-full max-w-lg bg-surface shadow-game"
+        className="flex max-h-[85vh] w-full max-w-lg flex-col bg-surface shadow-game"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-border px-4 py-3">
+        <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3">
           <h2 className="text-lg font-semibold text-primary">{title}</h2>
 
           <button
@@ -48,10 +48,10 @@ export const Modal = ({
         </div>
 
         {/* Content */}
-        <div className="p-4">{children}</div>
+        <div className="overflow-y-auto p-4">{children}</div>
         {/* footer */}
         {onCancel && onSubmit ? (
-          <div className="flex gap-2 justify-end p-3 border-t border-border">
+          <div className="flex shrink-0 gap-2 justify-end p-3 border-t border-border">
             <Button
               label="Cancel"
               onClick={onCancel}

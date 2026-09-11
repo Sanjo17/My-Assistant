@@ -1,11 +1,10 @@
-import { Preferences } from "@capacitor/preferences";
-
-const STORAGE_KEY = "user";
+import { getDb, persist } from "@/lib/db";
 
 export type User = {
   id: string;
   name: string;
   email?: string;
+  photo?: string;
   currency: string;
   openingBalance: number;
   createdAt: string;
@@ -15,23 +14,47 @@ export type User = {
 export type UserInput = {
   name: string;
   email?: string;
+  photo?: string;
   currency: string;
   openingBalance?: number;
 };
 
 async function readUser(): Promise<User | null> {
-  const { value } = await Preferences.get({
-    key: STORAGE_KEY,
-  });
+  const db = await getDb();
 
-  return value ? (JSON.parse(value) as User) : null;
+  const { values } = await db.query(
+    "SELECT * FROM users LIMIT 1",
+  );
+
+  return ((values ?? [])[0] as User) ?? null;
 }
 
 async function writeUser(user: User): Promise<void> {
-  await Preferences.set({
-    key: STORAGE_KEY,
-    value: JSON.stringify(user),
-  });
+  const db = await getDb();
+
+  await db.run(
+    `INSERT INTO users (id, name, email, photo, currency, openingBalance, createdAt, updatedAt)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET
+       name = excluded.name,
+       email = excluded.email,
+       photo = excluded.photo,
+       currency = excluded.currency,
+       openingBalance = excluded.openingBalance,
+       updatedAt = excluded.updatedAt`,
+    [
+      user.id,
+      user.name,
+      user.email ?? null,
+      user.photo ?? null,
+      user.currency,
+      user.openingBalance,
+      user.createdAt,
+      user.updatedAt,
+    ],
+  );
+
+  await persist();
 }
 
 export async function getUser(): Promise<User | null> {
@@ -53,6 +76,7 @@ export async function createUser(
     id: crypto.randomUUID(),
     name: input.name,
     email: input.email,
+    photo: input.photo,
     currency: input.currency,
     openingBalance: input.openingBalance ?? 0,
     createdAt: now,
@@ -85,9 +109,11 @@ export async function updateUser(
 }
 
 export async function deleteUser(): Promise<void> {
-  await Preferences.remove({
-    key: STORAGE_KEY,
-  });
+  const db = await getDb();
+
+  await db.execute("DELETE FROM users;");
+
+  await persist();
 }
 
 export async function hasUser(): Promise<boolean> { 

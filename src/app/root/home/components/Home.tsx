@@ -13,6 +13,7 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts";
+import { ReminderCalendar } from "./ReminderCalendar";
 
 const COLORS = [
   "#6366f1",
@@ -62,7 +63,7 @@ export const Home = () => {
 
   return (
     <div className="h-full overflow-y-auto p-4 pb-24">
-      <h1 className="text-2xl font-semibold">
+      <h1 className="text-lg ">
         Dashboard
       </h1>
 
@@ -112,6 +113,11 @@ export const Home = () => {
             No expenses
           </p>
         )}
+      </div>
+
+      {/* Reminder Calendar */}
+      <div className="mt-6">
+        <ReminderCalendar />
       </div>
 
       {/* Category Pie Chart */}

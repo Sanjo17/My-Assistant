@@ -91,7 +91,7 @@ export const Transactions = () => {
   return (
     <div className="space-y-10">
       <div className="flex justify-between items-center">
-        <h1 className="font-bold text-lg">Transations</h1>
+        <h1 className="text-lg">Transations</h1>
         <Button
           label="Add Transaction"
           onClick={handleAddTransaction}

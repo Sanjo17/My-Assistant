@@ -1,7 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Mail, Pencil, User as UserIcon, Wallet } from "lucide-react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { CircleCheck, Download, Mail, Pencil, User as UserIcon, Wallet } from "lucide-react";
+import {
+  getInstallState,
+  getServerInstallState,
+  promptInstall,
+  subscribeInstallPrompt,
+} from "@/lib/installPrompt";
 import { createUser, getUser, updateUser, User, UserInput } from "@/services/user";
 import { useFinance } from "@/context/financeContext";
 import { ProfileModal } from "./ProfileModal";
@@ -12,6 +18,11 @@ export const Profile = () => {
   const [saving, setSaving] = useState(false);
   const [open, setOpen] = useState(false);
   const { currentBalance, refreshFinance } = useFinance();
+  const installState = useSyncExternalStore(
+    subscribeInstallPrompt,
+    getInstallState,
+    getServerInstallState,
+  );
 
   useEffect(() => {
     getUser()
@@ -114,6 +125,35 @@ export const Profile = () => {
             {user.currency} {currentBalance.toLocaleString()}
           </p>
         </div>
+      )}
+
+      {/* Install as an app (browser only - hidden inside the Android app,
+          where the install prompt never fires) */}
+      {installState === "available" && (
+        <div className="flex items-center gap-3 rounded-2xl bg-surface-2 p-4">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">
+            <Download size={18} />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm text-primary">Install Memora</p>
+            <p className="text-xs text-muted">
+              Add it to your home screen - opens full screen and works offline
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => promptInstall()}
+            className="shrink-0 rounded-xl bg-accent px-3 py-2 text-sm font-medium text-on-accent hover:bg-accent-hover"
+          >
+            Install
+          </button>
+        </div>
+      )}
+      {installState === "installed" && (
+        <p className="flex items-center justify-center gap-1.5 text-xs text-muted">
+          <CircleCheck size={13} className="text-success" />
+          Installed as an app
+        </p>
       )}
 
       {open && (

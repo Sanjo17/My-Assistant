@@ -79,6 +79,7 @@ src/
 - **One storage API on both platforms.** On Android the SQLite plugin uses the native database. In the browser, `db.ts` starts `jeep-sqlite` and saves to IndexedDB after each write (`persist()`).
 - **Migrations without losing data.** `CREATE TABLE IF NOT EXISTS` doesn't change existing tables, so `db.ts` adds missing columns with `ALTER TABLE` and renames old tables (for example `tasks` → `reminders`). Existing installs upgrade in place.
 - **Detail pages use query strings.** Vehicles exist only on the device, so there are no paths to pre-render for a `[id]` route. The detail page is `/root/garage/vehicle?id=…` and reads the id with `useSearchParams` inside a `Suspense` boundary.
+- **PWA.** `src/app/manifest.ts` produces the web manifest. `scripts/generate-sw.mjs` runs after `next build` and writes a service worker whose cache name is a hash of the build: pages are network-first with a cache fallback, `/_next/static` is cache-first, and everything else is served from cache and refreshed in the background. It isn't registered inside the Android app, where Capacitor already serves files from the APK.
 - **Notifications by recurrence type.** On Android, recurring reminders use repeating OS schedules (`on: { weekday, hour, minute }` and so on). In the browser they use `setTimeout`, re-armed after each one fires and again when the page reloads.
 
 ## Getting started
@@ -89,6 +90,13 @@ Prerequisites: Node.js 20+, plus Android Studio and JDK 17+ for the Android buil
 npm install
 npm run dev          # http://localhost:3000 (data is saved in the browser's IndexedDB)
 ```
+
+### Install as a web app (PWA)
+
+`npm run build` also writes `out/sw.js`, a service worker that caches every built file, so the installed app opens and works with no internet. Host the `out/` folder on any HTTPS static host (Vercel, Netlify, GitHub Pages, Cloudflare Pages), open it in Chrome or Edge, and use **Install** on the Profile screen or the browser menu. On iPhone, use Safari: Share → Add to Home Screen.
+
+- Data installed in the browser stays in that browser (IndexedDB). It is separate from the Android app's data.
+- In the browser, reminder notifications only fire while Memora is open. The Android app uses real scheduled notifications.
 
 ### Build the Android app
 

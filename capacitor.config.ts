@@ -5,8 +5,14 @@ dotenv.config({ path: '.env.local' });
 
 const config: CapacitorConfig = {
   appId: 'com.myassistant.app',
-  appName: 'My Assistant',
+  appName: 'Memora',
   webDir: 'out',
-};  
+  plugins: {
+    LocalNotifications: {
+      smallIcon: 'ic_stat_notify',
+      iconColor: '#6366f1',
+    },
+  },
+};
 
 export default config;

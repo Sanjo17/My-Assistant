@@ -1,5 +1,4 @@
 import {
-  ChangeEvent,
   HTMLInputTypeAttribute,
   InputHTMLAttributes,
 } from "react";
@@ -19,15 +18,15 @@ export const Input = ({
   const inputId = id || `input-${label.toLowerCase().replace(/\s+/g, "-")}`;
 
   return (
-    <div className="flex flex-col gap-2">
-      <label htmlFor={inputId} className="text-sm font-medium text-primary">
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={inputId} className="text-xs font-medium text-secondary">
         {label}
       </label>
 
       <input
         id={inputId}
         type={type}
-        className={`w-full rounded-md border border-border bg-surface px-3 py-2 text-primary outline-none transition focus:border-accent ${className}`}
+        className={`w-full h-11 rounded-xl border border-border bg-surface px-3.5 text-primary outline-none transition placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent-soft ${className}`}
         {...props}
       />
     </div>

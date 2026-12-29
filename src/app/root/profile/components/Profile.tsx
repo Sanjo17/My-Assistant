@@ -1,76 +1,37 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { createUser, getUser, updateUser, User } from "@/services/user";
+import { Mail, Pencil, User as UserIcon, Wallet } from "lucide-react";
+import { createUser, getUser, updateUser, User, UserInput } from "@/services/user";
 import { useFinance } from "@/context/financeContext";
+import { ProfileModal } from "./ProfileModal";
 
 export const Profile = () => {
   const [user, setUser] = useState<User | null>(null);
-
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [currency, setCurrency] = useState("INR");
-  const [openingBalance, setOpeningBalance] = useState("");
-
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const { refreshFinance } = useFinance();
-
-  const loadUser = async () => {
-    try {
-      setLoading(true);
-
-      const data = await getUser();
-
-      if (data) {
-        setUser(data);
-        setName(data.name);
-        setEmail(data.email ?? "");
-        setCurrency(data.currency);
-        setOpeningBalance(String(data.openingBalance));
-      }
-    } catch (error) {
-      console.error("Failed to load user:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const [open, setOpen] = useState(false);
+  const { currentBalance, refreshFinance } = useFinance();
 
   useEffect(() => {
-    loadUser();
+    getUser()
+      .then(setUser)
+      .catch((error) => console.error("Failed to load user:", error))
+      .finally(() => setLoading(false));
   }, []);
 
-  const handleSubmit = async () => {
-    if (!name.trim()) {
-      return;
-    }
-
+  const handleSubmit = async (data: UserInput) => {
     try {
       setSaving(true);
 
-      if (!user) {
-        const newUser = await createUser({
-          name: name.trim(),
-          email: email.trim() || undefined,
-          currency,
-          openingBalance: Number(openingBalance) || 0,
-        });
+      const savedUser = user ? await updateUser(data) : await createUser(data);
 
-        refreshFinance();
-        setUser(newUser);
-      } else {
-        const updatedUser = await updateUser({
-          name: name.trim(),
-          email: email.trim() || undefined,
-          currency,
-          openingBalance: Number(openingBalance) || 0,
-        });
-
-        if (updatedUser) {
-          setUser(updatedUser);
-        }
-        refreshFinance();
+      if (savedUser) {
+        setUser(savedUser);
       }
+
+      refreshFinance();
+      setOpen(false);
     } catch (error) {
       console.error("Failed to save user:", error);
     } finally {
@@ -80,103 +41,89 @@ export const Profile = () => {
 
   if (loading) {
     return (
-      <div className="flex h-full items-center justify-center">Loading...</div>
+      <div className="flex h-60 items-center justify-center text-sm text-muted">Loading…</div>
     );
   }
 
   return (
-    <div className="h-full overflow-y-auto p-4 pb-24">
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h1 className="text-xl font-semibold tracking-tight">Profile</h1>
+
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="flex items-center gap-1.5 rounded-xl bg-surface-2 px-3 py-2 text-sm font-medium text-secondary transition hover:bg-surface-3 hover:text-primary"
+        >
+          <Pencil size={14} />
+          Edit
+        </button>
+      </div>
 
       {/* Avatar */}
-      <div className="mb-8 flex flex-col items-center">
-        <div className="flex h-24 w-24 items-center justify-center rounded-full bg-gray-100 text-3xl font-semibold text-gray-600">
-          {name?.charAt(0).toUpperCase() || "U"}
+      <div className="flex flex-col items-center rounded-2xl bg-surface py-8">
+        <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full bg-accent-soft text-3xl font-semibold text-accent">
+          {user?.photo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={user.photo}
+              alt="Profile"
+              className="h-full w-full object-cover"
+            />
+          ) : user?.name ? (
+            user.name.charAt(0).toUpperCase()
+          ) : (
+            <UserIcon size={32} />
+          )}
         </div>
 
-        {user && (
-          <>
-            <h2 className="mt-3 text-lg font-semibold">{user.name}</h2>
+        <h2 className="mt-3 text-lg font-semibold">
+          {user?.name || "Set up your profile"}
+        </h2>
 
-            {user.email && (
-              <p className="text-sm text-gray-500">{user.email}</p>
-            )}
-          </>
+        {user?.email && (
+          <p className="mt-1 flex items-center gap-1 text-sm text-secondary">
+            <Mail size={14} />
+            {user.email}
+          </p>
+        )}
+
+        {!user && (
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            className="mt-4 rounded-xl bg-accent px-4 py-2 text-sm font-medium text-on-accent transition hover:bg-accent-hover"
+          >
+            Create Profile
+          </button>
         )}
       </div>
 
-      {/* Form */}
-      <div className="space-y-5">
-        {/* Name */}
-        <div>
-          <label className="mb-2 block text-sm font-medium">Name</label>
+      {/* Balance summary */}
+      {user && (
+        <div className="flex items-center justify-between rounded-2xl bg-surface-2 p-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-accent-soft text-accent">
+              <Wallet size={18} />
+            </div>
 
-          <input
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Enter your name"
-            className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-gray-400"
-          />
+            <p className="text-sm text-secondary">Current Balance</p>
+          </div>
+
+          <p className="text-xl font-semibold tabular-nums">
+            {user.currency} {currentBalance.toLocaleString()}
+          </p>
         </div>
+      )}
 
-        {/* Email */}
-        <div>
-          <label className="mb-2 block text-sm font-medium">Email</label>
-
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="Enter your email"
-            className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-gray-400"
-          />
-        </div>
-
-        {/* Currency */}
-        <div>
-          <label className="mb-2 block text-sm font-medium">Currency</label>
-
-          <select
-            value={currency}
-            onChange={(e) => setCurrency(e.target.value)}
-            className=" rounded-xl border border-gray-200  px-4 py-3 outline-none focus:border-gray-400"
-          >
-            <option value="INR">INR - Indian Rupee</option>
-
-            <option value="USD">USD - US Dollar</option>
-
-            <option value="EUR">EUR - Euro</option>
-
-            <option value="GBP">GBP - British Pound</option>
-          </select>
-        </div>
-
-        {/* Balance */}
-        <div>
-          <label className="mb-2 block text-sm font-medium">
-            Starting Balance
-          </label>
-
-          <input
-            type="number"
-            min="0"
-            value={openingBalance}
-            onChange={(e) => setOpeningBalance(e.target.value)}
-            placeholder="Enter your balance"
-            className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-gray-400"
-          />
-        </div>
-
-        {/* Submit */}
-        <button
-          type="button"
-          onClick={handleSubmit}
-          disabled={saving || !name.trim()}
-          className="w-full rounded-xl bg-black px-4 py-3 font-medium text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {saving ? "Saving..." : user ? "Save Changes" : "Create Profile"}
-        </button>
-      </div>
+      {open && (
+        <ProfileModal
+          close={() => setOpen(false)}
+          data={user}
+          onSubmit={handleSubmit}
+          saving={saving}
+        />
+      )}
     </div>
   );
 };

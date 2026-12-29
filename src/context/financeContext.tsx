@@ -3,6 +3,7 @@
 import {
   createContext,
   ReactNode,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -53,31 +54,26 @@ export const FinanceProvider = ({
 
   const [loading, setLoading] = useState(true);
 
-  const refreshFinance = async () => {
-    try {
-      setLoading(true);
+  const loadFinance = useCallback(
+    () =>
+      Promise.all([getUser(), getTransactions()])
+        .then(([userData, transactionData]) => {
+          setUser(userData);
+          setTransactions(transactionData);
+        })
+        .catch((error) =>
+          console.error("Failed to load finance data:", error),
+        ),
+    [],
+  );
 
-      const [userData, transactionData] =
-        await Promise.all([
-          getUser(),
-          getTransactions(),
-        ]);
-
-      setUser(userData);
-      setTransactions(transactionData);
-    } catch (error) {
-      console.error(
-        "Failed to load finance data:",
-        error,
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
-
+  // `loading` only covers the first load - flipping it back to true on
+  // every refresh made the balance in the top bar blink after each edit.
   useEffect(() => {
-    refreshFinance();
-  }, []);
+    loadFinance().finally(() => setLoading(false));
+  }, [loadFinance]);
+
+  const refreshFinance = loadFinance;
 
   const totalIncome = useMemo(() => {
     return transactions

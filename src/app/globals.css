@@ -22,6 +22,8 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
+  --color-info: var(--info);
+  --color-on-accent: var(--on-accent);
 
   --radius-game-sm: var(--radius-sm);
   --radius-game-md: var(--radius-md);
@@ -30,51 +32,67 @@
   --shadow-game: var(--shadow-game);
 }
 
+/*
+  Calm dark theme - built for long viewing sessions:
+  - charcoal background instead of pure black (less halation)
+  - off-white text instead of pure white (lower glare, still AA+ contrast)
+  - one desaturated accent (sage teal) and softened status colors
+  - surfaces separated by small lightness steps, not bright outlines
+*/
 :root {
+  color-scheme: dark;
 
   /* Background */
-  --background: #09090b;
-  --foreground: #f4f4f5;
+  --background: #121417;
+  --foreground: #e4e7eb;
 
-  /* Surfaces */
-  --surface: #111114;
-  --surface-2: #18181c;
-  --surface-3: #202026;
+  /* Surfaces (cards, sheets, nested rows) */
+  --surface: #181b1f;
+  --surface-2: #1d2126;
+  --surface-3: #252a30;
 
   /* Borders */
-  --border: #2a2a32;
-  --border-light: #363640;
+  --border: #2b3036;
+  --border-light: #373d45;
 
   /* Text */
-  --text-primary: #f4f4f5;
-  --text-secondary: #a1a1aa;
-  --text-muted: #71717a;
+  --text-primary: #e4e7eb;
+  --text-secondary: #a0a8b2;
+  --text-muted: #6f7883;
 
   /* Accent */
-  --accent: #8b5cf6;
-  --accent-hover: #7c3aed;
-  --accent-soft: rgba(139, 92, 246, 0.15);
+  --accent: #7cc0ae;
+  --accent-hover: #8ecbbb;
+  --accent-soft: rgba(124, 192, 174, 0.14);
+  --on-accent: #0f1a17;
 
-  /* Status */
-  --success: #22c55e;
-  --warning: #f59e0b;
-  --danger: #ef4444;
+  /* Status (softened so they read clearly without glaring) */
+  --success: #82c596;
+  --warning: #dbb66e;
+  --danger: #e38d8d;
+  --info: #8fb0dc;
 
   /* UI */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
 
-  --shadow-game:
-    0 4px 0 rgba(0, 0, 0, 0.5),
-    0 8px 24px rgba(0, 0, 0, 0.35);
-
-  --glow:
-    0 0 20px rgba(139, 92, 246, 0.2);
+  --shadow-game: 0 8px 32px rgba(0, 0, 0, 0.35);
 }
 
 * {
   box-sizing: border-box;
+}
+
+/* Tailwind 4 borders default to currentColor - that turned every bare
+   `border` into a bright white outline. Default to the subtle token. */
+@layer base {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    border-color: var(--border);
+  }
 }
 
 html,
@@ -91,9 +109,13 @@ body {
   color: var(--foreground);
 
   font-family:
-    Arial,
-    Helvetica,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    "Helvetica Neue",
     sans-serif;
+  line-height: 1.5;
 
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -110,11 +132,7 @@ body {
   padding-bottom: env(safe-area-inset-bottom);
 
   background:
-    radial-gradient(
-      circle at 50% -10%,
-      rgba(139, 92, 246, 0.08),
-      transparent 40%
-    ),
+
     var(--background);
 }
 
@@ -140,7 +158,18 @@ body {
 
 ::selection {
   background: var(--accent);
-  color: white;
+  color: var(--on-accent);
+}
+
+/* Date/time picker icons are dark by default - invisible on a dark field. */
+input::-webkit-calendar-picker-indicator {
+  filter: invert(0.75);
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 /* MOBILE */

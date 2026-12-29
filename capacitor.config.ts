@@ -5,7 +5,7 @@ dotenv.config({ path: '.env.local' });
 
 const config: CapacitorConfig = {
   appId: 'com.myassistant.app',
-  appName: 'My Assistant',
+  appName: 'Memora',
   webDir: 'out',
   plugins: {
     LocalNotifications: {

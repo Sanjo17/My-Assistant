@@ -1,51 +1,112 @@
-import { Button } from "@/components/Ui/Button";
-import { formatDate } from "@/lib/helpers";
-import { TRANSACTION_CATEGORIES, TransactionCategory } from "@/services/category";
+"use client";
+
+import { useFinance } from "@/context/financeContext";
+import { TRANSACTION_CATEGORIES } from "@/services/category";
 import { Transaction } from "@/services/transaction";
-import { Pen, Trash } from "lucide-react";
+import {
+  BookOpen,
+  Briefcase,
+  Bus,
+  Clapperboard,
+  Ellipsis,
+  Gift,
+  HeartPulse,
+  House,
+  Laptop,
+  LucideIcon,
+  Pen,
+  Plane,
+  Receipt,
+  Repeat,
+  ShoppingBag,
+  Trash,
+  TrendingUp,
+  User,
+  UtensilsCrossed,
+  Wallet,
+} from "lucide-react";
+
+const CATEGORY_ICON: Record<string, LucideIcon> = {
+  salary: Wallet,
+  freelance: Laptop,
+  business: Briefcase,
+  investment: TrendingUp,
+  gift: Gift,
+  food: UtensilsCrossed,
+  transport: Bus,
+  shopping: ShoppingBag,
+  "bills-utilities": Receipt,
+  housing: House,
+  healthcare: HeartPulse,
+  entertainment: Clapperboard,
+  education: BookOpen,
+  travel: Plane,
+  subscriptions: Repeat,
+  personal: User,
+};
 
 export const TransactionTile = ({
   data,
   onOpen,
 }: {
   data: Transaction;
-  onOpen: (type: "add" | "edit" | "delete", data: any) => void;
+  onOpen: (type: "edit" | "delete", data: Transaction | string) => void;
 }) => {
-
+  const { user } = useFinance();
   const category = TRANSACTION_CATEGORIES.find(
-  (category) => category.id === data.categoryId
-);
- const isIncome = data.type === "income";
+    (category) => category.id === data.categoryId,
+  );
+  const isIncome = data.type === "income";
+  const Icon = CATEGORY_ICON[data.categoryId] ?? Ellipsis;
 
   return (
-    <div className="flex  w-full min-w-0" id={data?.id} key={data?.id}>
-      <div className= {`flex min-w-0 flex-1 justify-between border px-2  text-black border-white/50 ${
-        isIncome ? "bg-green-400/50" : "bg-red-500/50"
-      }`}>
-        <div className="flex flex-col text-left justify-between max-w-[70%]!">
-          <span className="truncate ">{data?.title}</span>
-          <span className="text-xs">{category?.name}</span>
-        </div>
-        <div className="flex flex-col text-right justify-between">
-          <span className="text-lg!">₹ {data?.amount}</span>
-          <span className="text-xs">{formatDate(data?.createdAt)}</span>
-        </div>
+    <div
+      className="flex w-full min-w-0 items-center gap-3 rounded-2xl bg-surface-2 py-2.5 pl-3 pr-1.5"
+      id={data.id}
+    >
+      <span
+        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
+          isIncome ? "bg-success/12 text-success" : "bg-surface-3 text-secondary"
+        }`}
+      >
+        <Icon size={18} />
+      </span>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate text-primary">{data.title}</span>
+        <span className="truncate text-xs text-muted">
+          {category?.name}
+          {data.note ? ` · ${data.note}` : ""}
+        </span>
       </div>
-      <div className="flex flex-col h-full">
-        <Button
-          label=""
+
+      <span
+        className={`shrink-0 font-semibold tabular-nums ${
+          isIncome ? "text-success" : "text-primary"
+        }`}
+      >
+        {isIncome ? "+" : "−"}
+        {user?.currency === "INR" || !user ? "₹" : `${user.currency} `}
+        {data.amount.toLocaleString()}
+      </span>
+
+      <div className="flex shrink-0 items-center">
+        <button
+          type="button"
+          aria-label={`Edit ${data.title}`}
           onClick={() => onOpen("edit", data)}
-          type="button"
-          className="border border-white/50 w-full border-l-0 h-full p-1"
-        ><Pen/></Button>
-        <Button
-          label=""
-          onClick={() => onOpen("delete", data?.id)}
-          type="button"
-          className="border border-white/50 w-full border-l-0 border-t-0 h-full p-1"
+          className="rounded-full p-2 text-muted hover:bg-surface-3 hover:text-primary"
         >
-          <Trash/>
-        </Button>
+          <Pen size={15} />
+        </button>
+        <button
+          type="button"
+          aria-label={`Delete ${data.title}`}
+          onClick={() => onOpen("delete", data.id)}
+          className="rounded-full p-2 text-muted hover:bg-surface-3 hover:text-danger"
+        >
+          <Trash size={15} />
+        </button>
       </div>
     </div>
   );

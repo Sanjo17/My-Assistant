@@ -62,6 +62,74 @@ const SCHEMA_TABLES = `
     date TEXT NOT NULL,
     completedAt TEXT NOT NULL
   );
+
+  CREATE TABLE IF NOT EXISTS meals (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    mealType TEXT NOT NULL,
+    date TEXT NOT NULL,
+    time TEXT,
+    calories INTEGER,
+    note TEXT,
+    createdAt TEXT NOT NULL,
+    updatedAt TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS vehicles (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    type TEXT NOT NULL,
+    make TEXT,
+    model TEXT,
+    year INTEGER,
+    registrationNumber TEXT,
+    fuelType TEXT,
+    odometer INTEGER,
+    notes TEXT,
+    photo TEXT,
+    createdAt TEXT NOT NULL,
+    updatedAt TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS vehicle_documents (
+    id TEXT PRIMARY KEY,
+    vehicleId TEXT NOT NULL,
+    docType TEXT NOT NULL,
+    title TEXT,
+    number TEXT,
+    issueDate TEXT,
+    expiryDate TEXT,
+    link TEXT,
+    note TEXT,
+    remindDaysBefore INTEGER,
+    reminderId TEXT,
+    createdAt TEXT NOT NULL,
+    updatedAt TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS vehicle_services (
+    id TEXT PRIMARY KEY,
+    vehicleId TEXT NOT NULL,
+    title TEXT NOT NULL,
+    serviceDate TEXT NOT NULL,
+    odometer INTEGER,
+    cost REAL,
+    workshop TEXT,
+    note TEXT,
+    nextServiceDate TEXT,
+    nextServiceOdometer INTEGER,
+    reminderId TEXT,
+    createdAt TEXT NOT NULL,
+    updatedAt TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS vehicle_links (
+    id TEXT PRIMARY KEY,
+    vehicleId TEXT NOT NULL,
+    title TEXT NOT NULL,
+    url TEXT NOT NULL,
+    createdAt TEXT NOT NULL
+  );
 `;
 
 const SCHEMA_INDEXES = `
@@ -73,6 +141,13 @@ const SCHEMA_INDEXES = `
 
   CREATE UNIQUE INDEX IF NOT EXISTS idx_reminder_completions_unique ON reminder_completions(reminderId, date);
   CREATE INDEX IF NOT EXISTS idx_reminder_completions_date ON reminder_completions(date);
+
+  CREATE INDEX IF NOT EXISTS idx_meals_date ON meals(date);
+
+  CREATE INDEX IF NOT EXISTS idx_vehicle_documents_vehicleId ON vehicle_documents(vehicleId);
+  CREATE INDEX IF NOT EXISTS idx_vehicle_documents_expiryDate ON vehicle_documents(expiryDate);
+  CREATE INDEX IF NOT EXISTS idx_vehicle_services_vehicleId ON vehicle_services(vehicleId);
+  CREATE INDEX IF NOT EXISTS idx_vehicle_links_vehicleId ON vehicle_links(vehicleId);
 `;
 
 // CREATE TABLE IF NOT EXISTS is a no-op on a table that already exists,
@@ -93,6 +168,11 @@ const REMINDER_COLUMNS: Record<string, string> = {
   recurrenceMonth: "INTEGER",
 };
 
+// Added after the garage first shipped.
+const VEHICLE_COLUMNS: Record<string, string> = {
+  photo: "TEXT",
+};
+
 const USER_COLUMNS: Record<string, string> = {
   photo: "TEXT",
 };
@@ -107,7 +187,7 @@ async function migrateColumns(
   );
 
   const existing = new Set(
-    (values ?? []).map((column: any) => column.name),
+    (values ?? []).map((column: { name: string }) => column.name),
   );
 
   for (const [column, type] of Object.entries(columns)) {
@@ -159,7 +239,7 @@ async function renameLegacyTaskTables(
       "PRAGMA table_info(reminder_completions)",
     );
     const columns = new Set(
-      (values ?? []).map((column: any) => column.name),
+      (values ?? []).map((column: { name: string }) => column.name),
     );
 
     if (columns.has("taskId") && !columns.has("reminderId")) {
@@ -227,6 +307,7 @@ async function connect(): Promise<SQLiteDBConnection> {
   await db.execute(SCHEMA_TABLES);
   await migrateColumns(db, "reminders", REMINDER_COLUMNS);
   await migrateColumns(db, "users", USER_COLUMNS);
+  await migrateColumns(db, "vehicles", VEHICLE_COLUMNS);
   await backfillReminderRecurrence(db);
   await db.execute(SCHEMA_INDEXES);
   await persist();

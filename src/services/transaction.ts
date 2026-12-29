@@ -1,5 +1,4 @@
 import { getDb, persist } from "@/lib/db";
-import { TransactionCategory } from "./category";
 
 export type TransactionType = "income" | "expense";
 

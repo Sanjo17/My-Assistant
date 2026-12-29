@@ -1,15 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { FormEvent, useRef, useState } from "react";
 import { User as UserIcon } from "lucide-react";
 import { Modal } from "@/components/Modals/Modal";
 import { Form } from "@/components/Ui/Form";
 import { Input } from "@/components/Ui/Input";
 import { Select } from "@/components/Ui/Select";
 import { User, UserInput } from "@/services/user";
+import { resizeImage } from "@/lib/image";
 
 interface Props {
-  open: boolean;
+  // Mounted only while open, so the form state is seeded fresh from
+  // `data` every time the modal is shown.
   close: () => void;
   onSubmit: (data: UserInput) => void;
   data: User | null;
@@ -23,41 +25,8 @@ const CURRENCIES = [
   { label: "GBP - British Pound", value: "GBP" },
 ];
 
-// Downscale before storing as a data URL in SQLite - an unresized
-// phone photo can be several MB, which is wasteful for an avatar.
+// Avatars are shown small - 256px is plenty.
 const MAX_DIMENSION = 256;
-
-function resizeImage(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-
-    reader.onload = () => {
-      const img = new Image();
-
-      img.onload = () => {
-        const scale = Math.min(1, MAX_DIMENSION / Math.max(img.width, img.height));
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-
-        const ctx = canvas.getContext("2d");
-        if (!ctx) {
-          resolve(reader.result as string);
-          return;
-        }
-
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL("image/jpeg", 0.85));
-      };
-
-      img.onerror = reject;
-      img.src = reader.result as string;
-    };
-
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-}
 
 type FormState = {
   name: string;
@@ -75,25 +44,19 @@ const emptyForm = (): FormState => ({
   openingBalance: "",
 });
 
-export const ProfileModal = ({ open, close, onSubmit, data, saving }: Props) => {
-  const [formData, setFormData] = useState<FormState>(emptyForm());
+export const ProfileModal = ({ close, onSubmit, data, saving }: Props) => {
+  const [formData, setFormData] = useState<FormState>(() =>
+    data
+      ? {
+          name: data.name,
+          email: data.email ?? "",
+          photo: data.photo ?? "",
+          currency: data.currency,
+          openingBalance: String(data.openingBalance),
+        }
+      : emptyForm(),
+  );
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-
-    if (data) {
-      setFormData({
-        name: data.name,
-        email: data.email ?? "",
-        photo: data.photo ?? "",
-        currency: data.currency,
-        openingBalance: String(data.openingBalance),
-      });
-    } else {
-      setFormData(emptyForm());
-    }
-  }, [open, data]);
 
   const handleChange = (field: keyof FormState, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -104,7 +67,7 @@ export const ProfileModal = ({ open, close, onSubmit, data, saving }: Props) => 
     if (!file) return;
 
     try {
-      const resized = await resizeImage(file);
+      const resized = await resizeImage(file, MAX_DIMENSION);
       setFormData((prev) => ({ ...prev, photo: resized }));
     } catch (error) {
       console.error("Failed to process image:", error);
@@ -117,7 +80,7 @@ export const ProfileModal = ({ open, close, onSubmit, data, saving }: Props) => 
     setFormData((prev) => ({ ...prev, photo: "" }));
   };
 
-  const handleSubmit = (event: any) => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!formData.name.trim()) return;
 
@@ -134,8 +97,7 @@ export const ProfileModal = ({ open, close, onSubmit, data, saving }: Props) => 
     <Modal
       title={data ? "Edit Profile" : "Create Profile"}
       close={close}
-      open={open}
-      key="profile-modal"
+      open
       onCancel={close}
       onSubmit={() => {
         const form = document.getElementById("profile-form") as HTMLFormElement;
@@ -146,7 +108,7 @@ export const ProfileModal = ({ open, close, onSubmit, data, saving }: Props) => 
     >
       <Form onSubmit={handleSubmit} id="profile-form">
         <div className="flex flex-col items-center gap-3">
-          <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-accent-soft text-2xl font-bold text-accent ring-4 ring-accent/20">
+          <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-accent-soft text-2xl font-semibold text-accent">
             {formData.photo ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -165,7 +127,7 @@ export const ProfileModal = ({ open, close, onSubmit, data, saving }: Props) => 
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="rounded-full bg-surface-2 px-3 py-1.5 text-xs font-medium text-secondary hover:text-primary"
+              className="rounded-full bg-surface-3 px-3 py-1.5 text-xs font-medium text-secondary hover:text-primary"
             >
               {formData.photo ? "Change Photo" : "Add Photo"}
             </button>
@@ -174,7 +136,7 @@ export const ProfileModal = ({ open, close, onSubmit, data, saving }: Props) => 
               <button
                 type="button"
                 onClick={handleRemovePhoto}
-                className="rounded-full bg-surface-2 px-3 py-1.5 text-xs font-medium text-secondary hover:text-primary"
+                className="rounded-full bg-surface-3 px-3 py-1.5 text-xs font-medium text-secondary hover:text-primary"
               >
                 Remove
               </button>

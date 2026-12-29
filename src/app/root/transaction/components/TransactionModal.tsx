@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { FormEvent, useState } from "react";
+import dayjs from "dayjs";
 import { Modal } from "@/components/Modals/Modal";
 import { Form } from "@/components/Ui/Form";
 import { Input } from "@/components/Ui/Input";
@@ -12,37 +13,39 @@ import {
 } from "@/services/category";
 
 interface Props {
-  open: boolean;
+  // Mounted only while open, so the form state is seeded fresh from
+  // `data` every time the modal is shown.
   close: () => void;
   onSubmit: (data: TransactionInput) => void;
   data: TransactionInput | false;
 }
 
-const temp: TransactionInput = {
+// Built per-open (not once at module load) and from the local date -
+// toISOString() is UTC, which gives yesterday's date before 05:30 in India.
+const emptyTransaction = (): TransactionInput => ({
   title: "",
   amount: 0,
   categoryId: "food",
   type: "expense",
   note: "",
-  date: new Date().toISOString().split("T")[0],
-};
+  date: dayjs().format("YYYY-MM-DD"),
+});
 
-export const TransactionModal = ({ open, close,   onSubmit, data }: Props) => {
-  const dataM: TransactionInput = data !== false ? data : temp;
-
-  const [formData, setFormData] = useState<TransactionInput>(dataM);
-
-  useEffect(() => {
-    if (!open) return;
-
-    if (data !== false) {
-      setFormData({
-        ...data,
-      });
-    } else {
-      setFormData(temp);
-    }
-  }, [open, data]);
+export const TransactionModal = ({ close, onSubmit, data }: Props) => {
+  // Copy only the editable fields - `data` may be a full Transaction
+  // carrying id/createdAt/updatedAt.
+  const [formData, setFormData] = useState<TransactionInput>(() =>
+    data !== false
+      ? {
+          title: data.title,
+          amount: data.amount,
+          type: data.type,
+          categoryId: data.categoryId,
+          note: data.note ?? "",
+          date: data.date,
+        }
+      : emptyTransaction(),
+  );
 
   const handleChange = (field: keyof TransactionInput, value: string) => {
     if (field === "type") {
@@ -65,25 +68,18 @@ export const TransactionModal = ({ open, close,   onSubmit, data }: Props) => {
     }));
   };
 
-  const handleSubmit = (event: any) => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    onSubmit(formData);
-    close();
-    setFormData(temp);
-  };
-
-  const onCancel = () => {
-    setFormData(temp);
+    onSubmit({ ...formData, note: formData.note?.trim() || undefined });
     close();
   };
 
   return (
     <Modal
-      title="Add Transaction"
+      title={data !== false ? "Edit Transaction" : "Add Transaction"}
       close={close}
-      open={open}
-      key="transaction-modal"
-      onCancel={onCancel}
+      open
+      onCancel={close}
       onSubmit={() => {
         const form = document.getElementById(
           "transaction-form",
@@ -134,6 +130,7 @@ export const TransactionModal = ({ open, close,   onSubmit, data }: Props) => {
         <Select
           label="Category"
           name="categoryId"
+          value={formData.categoryId}
           onChange={(e) => handleChange("categoryId", e.target.value)}
           options={TRANSACTION_CATEGORIES.filter(
             (cat: TransactionCategory) => cat.type === formData?.type,

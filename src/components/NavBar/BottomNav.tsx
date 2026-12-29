@@ -1,41 +1,48 @@
 "use client";
-import { Bell, House, IndianRupee,Salad } from "lucide-react";
+import { Bell, CarFront, House, Wallet, Salad } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 
 const NAV_ITEMS = [
-  { path: "/root/home", icon: House },
-  { path: "/root/transaction", icon: IndianRupee },
-  { path: "/root/reminder", icon: Bell },
-  {path: "/root/food",icon : Salad}
+  { path: "/root/home", icon: House, label: "Home" },
+  { path: "/root/transaction", icon: Wallet, label: "Money" },
+  { path: "/root/reminder", icon: Bell, label: "Reminders" },
+  { path: "/root/food", icon: Salad, label: "Meals" },
+  { path: "/root/garage", icon: CarFront, label: "Garage" },
 ];
 
 export const BottomNav = () => {
   const router = useRouter();
   const pathname = usePathname();
 
-  const handleRoute = (path: string) => {
-    router.replace(path);
-  };
-
   return (
-    <div className="fixed bottom-0 left-0 right-0 w-full">
-      <div className="w-full flex gap-2 justify-evenly border border-t! border-x-0 py-2! bg-surface-2">
-        {NAV_ITEMS.map(({ path, icon: Icon }) => {
-          const isActive = pathname === path;
+    <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-border bg-surface/95 backdrop-blur pb-[env(safe-area-inset-bottom)]">
+      <div className="mx-auto flex max-w-lg justify-around px-2 py-1.5">
+        {NAV_ITEMS.map(({ path, icon: Icon, label }) => {
+          // Prefix match so /root/garage/vehicle keeps the Garage tab lit.
+          const isActive = pathname === path || pathname.startsWith(`${path}/`);
 
           return (
-            <div
+            <button
               key={path}
-              className={`flex cursor-pointer border p-2! ${
-                isActive ? "bg-[#1c243b]" : ""
+              type="button"
+              onClick={() => router.replace(path)}
+              aria-current={isActive ? "page" : undefined}
+              className={`flex min-w-14 flex-col items-center gap-0.5 rounded-xl px-1.5 py-1 text-[11px] transition-colors ${
+                isActive ? "text-accent" : "text-muted hover:text-secondary"
               }`}
-              onClick={() => handleRoute(path)}
             >
-              <div><Icon /></div>
-            </div>
+              <span
+                className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${
+                  isActive ? "bg-accent-soft" : ""
+                }`}
+              >
+                <Icon size={20} strokeWidth={isActive ? 2.2 : 1.8} />
+              </span>
+              {label}
+            </button>
           );
         })}
       </div>
-    </div>
+    </nav>
   );
 };

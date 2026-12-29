@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { FormEvent, useState } from "react";
 import { Modal } from "@/components/Modals/Modal";
 import { Form } from "@/components/Ui/Form";
 import { Input } from "@/components/Ui/Input";
@@ -8,7 +8,8 @@ import { Select } from "@/components/Ui/Select";
 import { ReminderInput, ReminderType, RecurrenceType } from "@/services/reminder";
 
 interface Props {
-  open: boolean;
+  // Mounted only while open, so the form state is seeded fresh from
+  // `data` every time the modal is shown.
   close: () => void;
   onSubmit: (data: ReminderInput) => void;
   data: ReminderInput | false;
@@ -82,16 +83,10 @@ const emptyReminder = (): ReminderInput => ({
   priority: "medium",
 });
 
-export const ReminderModal = ({ open, close, onSubmit, data }: Props) => {
-  const dataM: ReminderInput = data !== false ? data : emptyReminder();
-
-  const [formData, setFormData] = useState<ReminderInput>(dataM);
-
-  useEffect(() => {
-    if (!open) return;
-
-    setFormData(data !== false ? { ...data } : emptyReminder());
-  }, [open, data]);
+export const ReminderModal = ({ close, onSubmit, data }: Props) => {
+  const [formData, setFormData] = useState<ReminderInput>(() =>
+    data !== false ? { ...data } : emptyReminder(),
+  );
 
   const recurrenceType = formData.recurrenceType ?? "none";
   const isRecurring = recurrenceType !== "none";
@@ -154,15 +149,9 @@ export const ReminderModal = ({ open, close, onSubmit, data }: Props) => {
     }));
   };
 
-  const handleSubmit = (event: any) => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     onSubmit(formData);
-    close();
-    setFormData(emptyReminder());
-  };
-
-  const onCancel = () => {
-    setFormData(emptyReminder());
     close();
   };
 
@@ -177,9 +166,8 @@ export const ReminderModal = ({ open, close, onSubmit, data }: Props) => {
     <Modal
       title={data !== false ? "Edit Reminder" : "Add Reminder"}
       close={close}
-      open={open}
-      key="reminder-modal"
-      onCancel={onCancel}
+      open
+      onCancel={close}
       onSubmit={() => {
         const form = document.getElementById(
           "reminder-form",
@@ -265,7 +253,7 @@ export const ReminderModal = ({ open, close, onSubmit, data }: Props) => {
                     onClick={() => toggleWeekday(day.value)}
                     className={`flex h-9 w-9 items-center justify-center rounded-full border text-sm ${
                       active
-                        ? "border-accent bg-accent text-white"
+                        ? "border-accent bg-accent text-on-accent font-medium"
                         : "border-border text-secondary"
                     }`}
                   >

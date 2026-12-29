@@ -1,5 +1,6 @@
 "use client";
-import { Button } from "@/components/Ui/Button";
+import { Bell } from "lucide-react";
+import { PageHeader } from "@/components/Ui/PageHeader";
 import { ReminderModal } from "./ReminderModal";
 import { useEffect, useMemo, useState } from "react";
 import dayjs from "dayjs";
@@ -102,27 +103,18 @@ export const Reminders = () => {
     return { nearReminders: near, upcomingReminders: upcoming };
   }, [visibleReminders, today, visibleUntil]);
 
-  const handleAddReminder = () => {
-    setOpen({ ...open, add: true });
-  };
   const onClose = (type: "add" | "edit" | "delete") => {
     setOpen({ ...open, [type]: false });
   };
-  const onOpen = (type: "add" | "edit" | "delete", data: any) => {
-    if (type === "add") {
-      setOpen({ ...open, [type]: true });
-    } else {
-      setOpen({ ...open, [type]: data });
-    }
+  const onOpen = (type: "edit" | "delete", data: Reminder | string) => {
+    setOpen({ ...open, [type]: data });
   };
   const onSubmit = (data: ReminderInput) => {
     addReminder(data)
       .then((res: Reminder) => {
         setReminderData((prev: Reminder[]) => [...prev, res]);
       })
-      .catch((e: any) => {
-        console.log(e);
-      });
+      .catch((e: unknown) => console.error(e));
   };
 
   const onDelete = () => {
@@ -133,9 +125,7 @@ export const Reminders = () => {
             prev?.filter((reminder: Reminder) => reminder?.id !== open?.delete),
           );
         })
-        .catch((e: any) => {
-          console.log(e);
-        });
+        .catch((e: unknown) => console.error(e));
   };
 
   const onEdit = (data: ReminderInput) => {
@@ -148,9 +138,7 @@ export const Reminders = () => {
             prev.map((reminder) => (reminder.id === res.id ? res : reminder)),
           );
         })
-        .catch((e: any) => {
-          console.log(e);
-        });
+        .catch((e: unknown) => console.error(e));
   };
 
   const onToggle = (id: string) => {
@@ -162,9 +150,7 @@ export const Reminders = () => {
           prev.map((reminder) => (reminder.id === res.id ? res : reminder)),
         );
       })
-      .catch((e: any) => {
-        console.log(e);
-      });
+      .catch((e: unknown) => console.error(e));
   };
 
   const onToggleRecurring = (id: string) => {
@@ -189,36 +175,29 @@ export const Reminders = () => {
           return next;
         });
       })
-      .catch((e: any) => {
-        console.log(e);
-      });
+      .catch((e: unknown) => console.error(e));
   };
 
   return (
-    <div className="space-y-10">
-      <div className="flex justify-between items-center">
-        <h1 className=" text-lg">Reminders</h1>
-        <Button
-          label="Add Reminder"
-          onClick={handleAddReminder}
-          type="button"
-          bgColor="white"
-          textColor="black"
-          className="p-2 text-sm"
-        />
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Reminders"
+        subtitle={dayjs(today).format("dddd, D MMMM")}
+        actionLabel="Add"
+        onAction={() => setOpen({ ...open, add: true })}
+      />
 
       {/* Tabs */}
-      <div className="flex gap-2 px-2">
+      <div className="grid grid-cols-2 gap-1 rounded-xl bg-surface p-1">
         {TABS.map((tab) => (
           <button
             key={tab.value}
             type="button"
             onClick={() => setActiveTab(tab.value)}
-            className={`rounded-full px-4 py-1.5 text-sm font-medium ${
+            className={`rounded-lg py-2 text-sm font-medium transition-colors ${
               activeTab === tab.value
-                ? "bg-accent text-white"
-                : "bg-surface-2 text-secondary"
+                ? "bg-surface-3 text-primary"
+                : "text-muted hover:text-secondary"
             }`}
           >
             {tab.label}
@@ -227,15 +206,23 @@ export const Reminders = () => {
       </div>
 
       {/* list */}
-      <div className="space-y-2 px-2">
+      <div className="space-y-2">
         {visibleReminders.length === 0 ? (
-          <div className="flex justify-center h-full items-center text-sm text-accent-soft">
-            Add {activeTab === "recurring" ? "Recurring" : "One-time"} Reminders
+          <div className="flex flex-col items-center gap-3 rounded-2xl bg-surface py-14 text-center">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-accent-soft text-accent">
+              <Bell size={22} />
+            </span>
+            <div>
+              <p className="text-primary">
+                No {activeTab === "recurring" ? "recurring" : "one-time"} reminders
+              </p>
+              <p className="text-sm text-muted">Tap Add to create one</p>
+            </div>
           </div>
         ) : nearReminders.length === 0 ? (
-          <div className="flex justify-center h-full items-center text-sm text-accent-soft">
-            Nothing due within a month - see Upcoming below
-          </div>
+          <p className="rounded-2xl bg-surface py-6 text-center text-sm text-muted">
+            Nothing due within a month — see Upcoming below
+          </p>
         ) : (
           nearReminders.map((reminder: Reminder) =>
             activeTab === "recurring" ? (
@@ -261,8 +248,10 @@ export const Reminders = () => {
 
       {/* upcoming (reminders more than a month from their next/only occurrence) */}
       {upcomingReminders.length > 0 && (
-        <div className="space-y-2 px-2">
-          <p className="text-sm font-semibold text-secondary">Upcoming</p>
+        <div className="space-y-2">
+          <h2 className="px-1 text-xs font-medium uppercase tracking-wider text-muted">
+            Upcoming
+          </h2>
 
           {upcomingReminders.map((reminder) =>
             activeTab === "recurring" ? (
@@ -286,12 +275,14 @@ export const Reminders = () => {
         </div>
       )}
 
-      <ReminderModal
-        open={open.add || open.edit !== false}
-        data={open.edit}
-        close={() => (open.edit !== false ? onClose("edit") : onClose("add"))}
-        onSubmit={open?.edit !== false ? onEdit : onSubmit}
-      />
+      {/* Mounted only while open so its form state is seeded fresh each time */}
+      {(open.add || open.edit !== false) && (
+        <ReminderModal
+          data={open.edit}
+          close={() => (open.edit !== false ? onClose("edit") : onClose("add"))}
+          onSubmit={open.edit !== false ? onEdit : onSubmit}
+        />
+      )}
       <DeleteModal
         onSubmit={onDelete}
         open={open.delete !== false}

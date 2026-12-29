@@ -1,36 +1,112 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Memora
 
-## Getting Started
+A personal assistant app for Android that keeps your money, reminders, meals and vehicles in one place. Built with Next.js and packaged as a native Android app with Capacitor. All data stays on the device, stored in SQLite: no account, no server, works offline.
 
-First, run the development server:
+## Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+**Dashboard**
+- Total income and expenses, plus your top spending category
+- Pie chart of expenses by category
+- Calendar of reminders, with daily completion status
+
+**Transactions**
+- Add, edit and delete income and expenses
+- Categories, notes and dates
+- Live balance in the top bar, worked out from your opening balance
+
+**Reminders**
+- One-time or recurring: daily, specific weekdays, monthly or yearly
+- Types (general, birthday, payment) and priorities
+- Native local notifications, with a lead time you choose (at due time, 5 min, 15 min, 30 min or 1 hour before)
+- Recurring reminders are completed per day, so finishing today's doesn't affect tomorrow's
+- Reminders more than a month away move to an "Upcoming" section
+
+**Meal log**
+- Log meals as breakfast, lunch, dinner or snack, with optional time, calories and notes
+- Week strip to move between days, with a dot on days that have entries
+- Calorie totals for each meal and for the day
+
+**Garage**
+- Add your vehicles: type, registration number, make and model, year, fuel and odometer
+- Track documents (insurance, PUC, RC, fitness, road tax, permit, licence and more) with expiry status: valid, expiring within 30 days, or expired
+- Optional renewal reminders (on the day, or 7, 15 or 30 days before) that show up in Reminders with a notification
+- Service history with cost, odometer, workshop and next due date. It can remind you about the next service and log the cost as an expense in Money
+- Save useful links (insurer portal, DigiLocker, owner's manual). They open in the browser, and only http(s) addresses are accepted
+- A "Needs attention" list on the Garage screen and on Home
+
+**Profile**
+- Name, photo (resized on the device), currency and opening balance
+
+## Tech stack
+
+| Layer | Tools |
+|---|---|
+| UI | Next.js 16 (App Router, static export), React 19, TypeScript, Tailwind CSS 4 |
+| Charts and icons | Recharts, Lucide |
+| Native shell | Capacitor 8 (Android) |
+| Storage | SQLite via `@capacitor-community/sqlite` (native); `jeep-sqlite` + `sql.js` on the web, stored in IndexedDB |
+| Notifications | `@capacitor/local-notifications` (native); Web Notifications API in the browser |
+| Dates | Day.js |
+
+## Architecture
+
+```
+src/
+├── app/
+│   ├── layout.tsx            # Root layout + FinanceProvider
+│   └── root/                 # One folder per tab
+│       ├── home/             # Dashboard + reminder calendar
+│       ├── transaction/
+│       ├── reminder/
+│       ├── food/             # Meal log
+│       ├── garage/           # Vehicles list + vehicle/?id= detail page
+│       └── profile/
+├── components/               # Shared UI (Modal, Input, Select, nav bars, ...)
+├── context/financeContext.tsx  # User + transactions + derived balance
+├── lib/
+│   ├── db.ts                 # SQLite connection, schema and migrations
+│   └── notifications.ts      # Native + web notification scheduling
+└── services/                 # Data layer: one module per table
+    ├── transaction.ts
+    ├── reminder.ts
+    ├── meal.ts
+    ├── garage.ts             # Vehicles, documents, services, links, alerts
+    ├── user.ts
+    └── dashboard.ts          # Aggregations for the home screen
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **Static export, no backend.** `next.config.ts` sets `output: "export"`. Capacitor bundles the generated `out/` folder into the APK, so every screen is a client component that talks to SQLite directly through the `services/` layer.
+- **One storage API on both platforms.** On Android the SQLite plugin uses the native database. In the browser, `db.ts` starts `jeep-sqlite` and saves to IndexedDB after each write (`persist()`).
+- **Migrations without losing data.** `CREATE TABLE IF NOT EXISTS` doesn't change existing tables, so `db.ts` adds missing columns with `ALTER TABLE` and renames old tables (for example `tasks` → `reminders`). Existing installs upgrade in place.
+- **Detail pages use query strings.** Vehicles exist only on the device, so there are no paths to pre-render for a `[id]` route. The detail page is `/root/garage/vehicle?id=…` and reads the id with `useSearchParams` inside a `Suspense` boundary.
+- **Notifications by recurrence type.** On Android, recurring reminders use repeating OS schedules (`on: { weekday, hour, minute }` and so on). In the browser they use `setTimeout`, re-armed after each one fires and again when the page reloads.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Getting started
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Prerequisites: Node.js 20+, plus Android Studio and JDK 17+ for the Android build.
 
-## Learn More
+```bash
+npm install
+npm run dev          # http://localhost:3000 (data is saved in the browser's IndexedDB)
+```
 
-To learn more about Next.js, take a look at the following resources:
+### Build the Android app
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run cap:build    # next build -> out/, then npx cap sync
+npx cap open android # open in Android Studio, then Run
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Other scripts
 
-## Deploy on Vercel
+```bash
+npm run lint
+npm run build        # static export to out/
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Roadmap ideas
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Monthly budgets and alerts for each category
+- Export and import data (JSON or CSV) for backups
+- Filters and search on the transaction list
+- Meal templates for things you eat often

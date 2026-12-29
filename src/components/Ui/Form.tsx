@@ -1,8 +1,8 @@
-import { ReactNode } from "react";
+import { FormEvent, ReactNode } from "react";
 
 interface Props {
   id: string;
-  onSubmit: (e: any) => void;
+  onSubmit: (e: FormEvent<HTMLFormElement>) => void;
   children: ReactNode;
 }
 

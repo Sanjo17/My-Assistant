@@ -75,7 +75,17 @@ const MONTH_LABELS = [
   "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ];
 
-function mapRow(row: any): Reminder {
+type ReminderRow = Omit<
+  Reminder,
+  "completed" | "recurrenceDays" | "recurrenceDayOfMonth" | "recurrenceMonth"
+> & {
+  completed: number;
+  recurrenceDays: string | null;
+  recurrenceDayOfMonth: number | null;
+  recurrenceMonth: number | null;
+};
+
+function mapRow(row: ReminderRow): Reminder {
   return {
     ...row,
     completed: Boolean(row.completed),
@@ -96,7 +106,7 @@ async function readAll(): Promise<Reminder[]> {
     "SELECT * FROM reminders",
   );
 
-  return (values ?? []).map(mapRow);
+  return ((values ?? []) as ReminderRow[]).map(mapRow);
 }
 
 function daysInMonth(year: number, month1to12: number): number {
@@ -322,7 +332,7 @@ export async function getReminderById(
     [id],
   );
 
-  const row = (values ?? [])[0];
+  const row = (values ?? [])[0] as ReminderRow | undefined;
 
   return row ? mapRow(row) : undefined;
 }
@@ -515,7 +525,7 @@ export async function getCompletedReminderIdsForDate(
     [date],
   );
 
-  return new Set((values ?? []).map((row: any) => row.reminderId));
+  return new Set((values ?? []).map((row: { reminderId: string }) => row.reminderId));
 }
 
 // Completed reminder ids grouped by date, for every date in [startDate, endDate]

@@ -16,9 +16,9 @@ import {
 const WEEKDAY_LABELS = ["S", "M", "T", "W", "T", "F", "S"];
 
 const PRIORITY_DOT: Record<Reminder["priority"], string> = {
-  high: "bg-red-500",
-  medium: "bg-yellow-500",
-  low: "bg-blue-500",
+  high: "bg-danger",
+  medium: "bg-warning",
+  low: "bg-info",
 };
 
 export const ReminderCalendar = () => {
@@ -109,7 +109,7 @@ export const ReminderCalendar = () => {
         </button>
       </div>
 
-      <div className="mt-3 grid grid-cols-7 gap-1 text-center text-xs text-muted-foreground">
+      <div className="mt-3 grid grid-cols-7 gap-1 text-center text-xs text-muted">
         {WEEKDAY_LABELS.map((label, i) => (
           <div key={i}>{label}</div>
         ))}
@@ -136,10 +136,10 @@ export const ReminderCalendar = () => {
               onClick={() => setSelectedDate(dateStr)}
               className={`relative mx-auto flex h-8 w-8 flex-col items-center justify-center rounded-full text-sm ${
                 isSelected
-                  ? "bg-white text-black"
+                  ? "bg-accent text-on-accent font-semibold"
                   : isToday
-                    ? "border border-white"
-                    : ""
+                    ? "bg-accent-soft text-accent font-semibold"
+                    : "text-secondary hover:bg-surface-3"
               }`}
             >
               {day.date()}
@@ -148,9 +148,9 @@ export const ReminderCalendar = () => {
                 <span
                   className={`absolute bottom-0.5 h-1 w-1 rounded-full ${
                     allDone
-                      ? "bg-green-500"
+                      ? "bg-success"
                       : isSelected
-                        ? "bg-black"
+                        ? "bg-on-accent"
                         : "bg-accent"
                   }`}
                 />
@@ -168,7 +168,7 @@ export const ReminderCalendar = () => {
         </p>
 
         {topReminders.length === 0 ? (
-          <p className="mt-2 text-sm text-muted-foreground">No reminders</p>
+          <p className="mt-2 text-sm text-muted">No reminders</p>
         ) : (
           <div className="mt-2 space-y-2">
             {topReminders.map((reminder) => (
@@ -178,7 +178,7 @@ export const ReminderCalendar = () => {
               >
                 <span
                   className={`truncate text-sm ${
-                    isCompleted(reminder) ? "line-through text-muted-foreground" : ""
+                    isCompleted(reminder) ? "line-through text-muted" : ""
                   }`}
                 >
                   {reminder.title}
@@ -196,7 +196,7 @@ export const ReminderCalendar = () => {
           <button
             type="button"
             onClick={() => router.push("/root/reminder")}
-            className="mt-2 text-xs text-accent-soft underline"
+            className="mt-2 text-xs font-medium text-accent"
           >
             Show more
           </button>

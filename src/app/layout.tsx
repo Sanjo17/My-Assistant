@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { FinanceProvider } from "@/context/financeContext";
 import { PwaRegister } from "@/components/Pwa/PwaRegister";
+import { InstallPopup } from "@/components/Pwa/InstallPopup";
 
 export const metadata: Metadata = {
   title: "Memora",
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <FinanceProvider>{children}</FinanceProvider>
         <PwaRegister />
+        <InstallPopup />
       </body>
     </html>
   );

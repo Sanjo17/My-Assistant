@@ -30,6 +30,42 @@
   --radius-game-lg: var(--radius-lg);
 
   --shadow-game: var(--shadow-game);
+
+  /* Drawer / dialog motion. iOS-like easing: fast start, soft landing.
+     Enter animations use `backwards` (not `both`) so they stop applying
+     once finished - otherwise they'd override the swipe-to-close transform. */
+  --animate-sheet-up: sheet-up 320ms cubic-bezier(0.32, 0.72, 0, 1) backwards;
+  --animate-sheet-down: sheet-down 220ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  --animate-dialog-in: dialog-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  --animate-dialog-out: dialog-out 150ms ease-in forwards;
+  --animate-fade-in: fade-in 250ms ease-out backwards;
+  --animate-fade-out: fade-out 220ms ease-in forwards;
+
+  @keyframes sheet-up {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  @keyframes sheet-down {
+    /* starts from wherever a swipe left it */
+    from { transform: translateY(var(--drag-y, 0px)); }
+    to { transform: translateY(100%); }
+  }
+  @keyframes dialog-in {
+    from { opacity: 0; transform: translateY(8px) scale(0.97); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes dialog-out {
+    from { opacity: 1; transform: none; }
+    to { opacity: 0; transform: translateY(8px) scale(0.97); }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
 }
 
 /*
@@ -181,4 +217,15 @@ a {
 
 button {
   touch-action: manipulation;
+}
+
+/* Reduced motion: keep animations (the drawer unmounts on animationend)
+   but make them effectively instant. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
 }

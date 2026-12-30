@@ -10,7 +10,8 @@ const config: CapacitorConfig = {
   plugins: {
     LocalNotifications: {
       smallIcon: 'ic_stat_notify',
-      iconColor: '#6366f1',
+      // Matches --accent in globals.css (Android tints the white star with it).
+      iconColor: '#7cc0ae',
     },
   },
 };

@@ -205,6 +205,8 @@ function canNotifyOnWeb(): boolean {
 function fireWebNotification(reminder: Reminder): void {
   new Notification(reminder.title, {
     body: reminder.description || "Reminder",
+    icon: "/icons/icon-192.png",
+    tag: reminder.id, // a re-fired reminder replaces its old notification
   });
 }
 
